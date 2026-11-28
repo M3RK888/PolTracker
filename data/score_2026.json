@@ -64,8 +64,8 @@
    ],
    "margin": {
     "races": 22,
-    "bias": 5.71,
-    "mean_abs_error": 6.76,
+    "bias": 5.73,
+    "mean_abs_error": 6.79,
     "in_80pct_range": 0.455
    },
    "vs_markets": {
@@ -80,7 +80,7 @@
      "p_winner": 0.0355,
      "dem_won": true,
      "median": -9.69,
-     "margin": 0.7
+     "margin": 0.9
     },
     {
      "race": "SC",
