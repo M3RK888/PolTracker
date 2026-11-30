@@ -20,7 +20,7 @@ senate,MN,True,
 senate,MS,True,0.9
 senate,MT,False,
 senate,NE,False,
-senate,NH,True,13.8
+senate,NH,True,13.7
 senate,NJ,True,
 senate,NM,True,26.6
 senate,NC,True,
@@ -31,6 +31,6 @@ senate,SC,True,
 senate,SD,False,-21.0
 senate,TN,False,
 senate,TX,True,12.1
-senate,VA,True,23.5
+senate,VA,True,23.2
 senate,WV,False,-20.4
 senate,WY,False,-30.3
