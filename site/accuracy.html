@@ -48,9 +48,10 @@
     </section>
 
     <section>
-      <h2>Past elections: the backtest</h2>
+      <h2>Past elections: the backtest, and 2026</h2>
       <p class="muted small">The Senate model, rerun as it would have looked 12 days before each Election Day from 2018 to 2024,
-        using only polls published by then, then compared with what happened. <span id="bt-n"></span></p>
+        using only polls published by then, then compared with what happened. <span id="bt-n"></span>
+        <span id="bt-2026"></span></p>
     </section>
     <section class="stats" id="bt-stats" aria-label="Backtest results"></section>
 
@@ -58,6 +59,8 @@
       <h2>When it says 70%, does it happen 70% of the time?</h2>
       <p class="muted small" style="margin:-6px 0 0">Races grouped by the Democratic side's forecast chance. Dots on the diagonal
         line mean the chances came true as often as stated. Bigger dots are bigger groups. Hover for details.</p>
+      <div class="toggle years" id="calib-pick" role="group" aria-label="Which races" style="margin-top:12px"></div>
+      <p class="muted small" id="calib-note" style="margin:8px 0 0"></p>
       <div id="calib"></div>
       <div class="table-scroll" style="margin-top:12px"><table id="calib-table"></table></div>
     </section>
@@ -65,7 +68,8 @@
     <section>
       <h2>Year by year</h2>
       <p class="muted small"><strong>Polling miss</strong> is the average of (actual margin − forecast margin): negative means
-        Republicans did better than the polls said. <strong>Inside 80% range</strong> should be about 80%.</p>
+        Republicans did better than the polls said. <strong>Inside 80% range</strong> should be about 80%.
+        2018–2024 are the backtest, 12 days out; <strong>2026</strong> is the live forecast saved on Election Day.</p>
       <div class="table-scroll"><table id="cycles"></table></div>
     </section>
 
@@ -75,7 +79,10 @@
       <h2 style="margin-top:18px">What it can't show</h2>
       <p>• <strong>Only the polls part is tested.</strong> Past prediction-market prices and approval numbers weren't
         available, so the backtest uses polls alone. In the live forecast, 12 days out, polls carry 83% of the weight.<br>
-        • <strong>Only the Senate.</strong> House districts are rarely polled, so they'd need a different test.<br>
+        • <strong>Only the Senate.</strong> House districts are rarely polled, so the backtest can't rerun them; 2026 is the
+        first House forecast graded.<br>
+        • <strong>2026 isn't a like-for-like fifth year.</strong> It was graded on Election Day with the full model (polls,
+        markets and approval), not polls alone 12 days out, so it sits beside the backtest rather than inside its totals.<br>
         • <strong>Four elections is a small sample.</strong> All races in a year share one national polling miss, so this is
         really four big draws, not 134 independent ones.<br>
         • <strong>A few stand-ins.</strong> Past articles don't list Cook's partisan lean, so each state's lean comes from the two
@@ -144,8 +151,23 @@
       ["Inside the 80% range", pct(P.margin.in_80pct_range), "should be about 80%"],
     ].map(stat).join("");
 
+    // 2026, graded the same way (live Election Day forecast, so shown beside the backtest, not pooled into it)
+    const C26 = (S && S.chambers) || {};
+    const live = ["senate", "house"].filter((c) => C26[c] && C26[c].races)
+      .map((c) => ({ key: c, name: c === "senate" ? "Senate" : "House", ...C26[c] }));
+    if (live.length) {
+      document.getElementById("bt-2026").textContent = `The 2026 forecast (${live.map((s) => `${s.races} ${s.name} races`).join(" and ")}),
+        graded the same way, is added beside it below.`;
+    }
+
     // Calibration chart: forecast chance (x) vs how often that side won (y)
-    const bins = P.calibration, el = document.getElementById("calib");
+    const sets = [{ id: "bt", label: "2018–2024 backtest", races: P.races, bins: P.calibration,
+                    note: "Senate races, forecast 12 days out from polls alone." },
+      ...live.map((s) => ({ id: s.key, label: `2026 ${s.name}`, races: s.races, bins: s.calibration,
+                            note: `${s.name} races, forecast on Election Day 2026.` +
+                              (s.races < 60 ? " Small groups: one race can move a dot a long way." : "") }))];
+    let bins = P.calibration;
+    const el = document.getElementById("calib"), pick = document.getElementById("calib-pick");
     const draw = () => {
       const W = Math.min(560, Math.max(280, el.clientWidth)), H = W * 0.85, left = 48, right = 20, top = 20, bottom = 58;
       const x = (v) => left + v * (W - left - right), y = (v) => H - bottom - v * (H - top - bottom);
@@ -169,18 +191,36 @@
         c.addEventListener("mouseleave", PM.hideTip);
       });
     };
-    draw();
-    window.addEventListener("resize", draw);
-    PM.sortableTable(document.getElementById("calib-table"), [
+    const calibTable = () => PM.sortableTable(document.getElementById("calib-table"), [
       { key: "from", label: "Forecast chance (D side)", render: (b) => `${pct(b.from)} to ${pct(b.to)}` },
       { key: "races", label: "Races", num: true },
       { key: "forecast", label: "Average forecast", num: true, render: (b) => pct(b.forecast) },
       { key: "dem_won", label: "D side won", num: true, render: (b) => pct(b.dem_won) },
-    ], bins, { key: "from", dir: 1 });
+    ], bins.filter((b) => b.races > 0), { key: "from", dir: 1 });
+    const choose = (id) => {
+      const set = sets.find((s) => s.id === id) || sets[0];
+      bins = set.bins.filter((b) => b.races > 0);
+      pick.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === set.id)));
+      document.getElementById("calib-note").textContent = set.note;
+      draw();
+      calibTable();
+    };
+    if (sets.length > 1) {
+      pick.innerHTML = sets.map((s) => `<button type="button" data-id="${s.id}" aria-pressed="false">${PM.esc(s.label)}
+        <span class="count">${s.races}</span></button>`).join("");
+      pick.addEventListener("click", (e) => { const b = e.target.closest("button[data-id]"); if (b) choose(b.dataset.id); });
+    } else {
+      pick.remove();
+    }
+    choose("bt");
+    window.addEventListener("resize", draw);
 
-    const years = [2018, 2020, 2022, 2024].map((yr) => ({ year: yr, ...B.by_cycle[`${yr}/12`] }));
+    const years = [
+      ...[2018, 2020, 2022, 2024].map((yr) => ({ year: yr, label: String(yr), ...B.by_cycle[`${yr}/12`] })),
+      ...live.map((s, i) => ({ ...s, year: 2026 + i / 10, label: `2026 ${s.name}`, live: true })),
+    ];
     PM.sortableTable(document.getElementById("cycles"), [
-      { key: "year", label: "Year" },
+      { key: "year", label: "Year", render: (s) => (s.live ? `<strong>${PM.esc(s.label)}</strong> <span class="muted">(live)</span>` : s.label) },
       { key: "races", label: "Races", num: true },
       { key: "called_right", label: "Called right", num: true, render: (s) => pct(s.called_right) },
       { key: "brier", label: "Brier", num: true, render: (s) => s.brier.toFixed(3) },
@@ -189,17 +229,32 @@
       { key: "inside", label: "Inside 80% range", num: true, sort: (s) => s.margin.in_80pct_range, render: (s) => pct(s.margin.in_80pct_range) },
     ], years, { key: "year", dir: 1 });
 
-    const worst = [...years].sort((a, b) => a.margin.bias - b.margin.bias)[0];
-    const leanR = years.filter((s) => s.margin.bias < -1).map((s) => s.year);
+    const past = years.filter((s) => !s.live);
+    const worst = [...past].sort((a, b) => a.margin.bias - b.margin.bias)[0];
+    const leanR = past.filter((s) => s.margin.bias < -1).map((s) => s.year);
+    const liveM = live.filter((s) => s.margin && s.margin.races);
+    const flipped = liveM.length && liveM.every((s) => s.margin.bias > 1);
+    const liveBias = liveM.length ? `by ${liveM.map((s, i) => `${Math.abs(s.margin.bias).toFixed(1)}${i ? "" : " points"} in the ${s.name}`).join(" and ")}` : "";
+    const liveIn = liveM.map((s) => `${pct(s.margin.in_80pct_range)} of ${s.name} results`).join(" and ");
+    // Upsets in races the forecast called with 95%+ confidence (the two outer calibration groups)
+    const upsets = (s) => s.calibration.reduce((n, b) => n + (b.to <= 0.05 ? Math.round(b.races * b.dem_won)
+      : b.from >= 0.95 ? Math.round(b.races * (1 - b.dem_won)) : 0), 0);
+    const surest = (s) => s.calibration.filter((b) => b.to <= 0.05 || b.from >= 0.95).reduce((n, b) => n + b.races, 0);
+    const liveCalls = live.length ? ` In 2026 it called ${live.map((s) => `${pct(s.called_right)} of ${s.name} races`).join(" and ")} right, but ` +
+      `${live.map((s) => `${upsets(s)} of ${surest(s)} ${s.name}`).join(" and ")} races given 95% or more went the other way.` : "";
     document.getElementById("findings").innerHTML = `
       <p>• <strong>It picks winners well.</strong> ${pct(P.called_right)} of races called right, and races given 95% or more
-        never went the other way.</p>
+        never went the other way in the backtest.${liveCalls}</p>
       <p>• <strong>Polls leaned toward Democrats.</strong> In ${leanR.join(", ")}, Republicans did better than the forecast
         (by ${Math.abs(worst.margin.bias).toFixed(1)} points on average in ${worst.year}). The model assumes a miss is equally
-        likely in either direction, so it can't correct for this, and a lean toward one party isn't guaranteed to repeat.</p>
+        likely in either direction, so it can't correct for this, and a lean toward one party isn't guaranteed to repeat.
+        ${flipped ? `It didn't repeat in 2026: this time <strong>Democrats</strong> beat the forecast, ${liveBias},
+        which supports not building a fixed correction in.` : liveM.length ? `In 2026 the miss was ${liveM.map((s) =>
+        `${PM.fmtSigned(s.margin.bias)} points in the ${s.name}`).join(" and ")}.` : ""}</p>
       <p>• <strong>It's somewhat overconfident.</strong> Results landed inside the 80% range ${pct(P.margin.in_80pct_range)} of
         the time. The misses fit best with about ${U.best_multiple.toFixed(2)}× the uncertainty the model uses, mainly because
-        the miss shared by every race in a year is bigger than assumed.</p>`;
+        the miss shared by every race in a year is bigger than assumed.${liveIn ? ` 2026 says the same: only ${liveIn}
+        landed inside it.` : ""}</p>`;
   })();
   </script>
 </body>
