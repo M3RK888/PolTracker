@@ -236,6 +236,7 @@
         ["Senate control", control, `Democrats & independents ${dSeats}, Republicans ${rSeats}${open ? `, ${open} to call` : ""}`],
         ["Forecast called right", `${right} of ${called.length}`, "races where the side given over 50% won"],
         ["Biggest surprise", surprise.state, `${winnerName(surprise)} won; the forecast gave them ${PM.fmtProb(pWinner(surprise))}`],
+        ["Forecast's median", `${sm.dem_median}–${100 - sm.dem_median}`, `80% range for Democrats & independents: ${sm.dem_lo} to ${sm.dem_hi} seats`],
         ["Forecast for control", PM.fmtProb(sm.p_dem_control), `Democrats' Election Day chance of winning the Senate`],
       ].map(([l, v, n]) => `<div class="stat"><div class="label">${l}</div><div class="value">${v}</div><div class="note">${PM.esc(n)}</div></div>`).join("");
       const brier = called.reduce((s, r) => s + (fkey(r).p_dem - (res(r).dem_won ? 1 : 0)) ** 2, 0) / called.length;
