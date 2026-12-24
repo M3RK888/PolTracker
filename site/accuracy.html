@@ -80,8 +80,8 @@
         really four big draws, not 134 independent ones.<br>
         • <strong>A few stand-ins.</strong> Past articles don't list Cook's partisan lean, so each state's lean comes from the two
         previous presidential elections; and the national mood comes from each year's own Senate polls.</p>
-      <p>The settings have <strong>not</strong> been changed to fit these results: 2026 is being forecast with the settings as
-        they were, so its score is a fair test. They'll be revisited after it's scored. The code is
+      <p>The settings were <strong>not</strong> changed to fit these results: 2026 was forecast with the settings as they
+        were, so its score above is a fair test. The code is
         <a href="https://github.com/M3RK888/PolTracker/blob/main/backtest.py" target="_blank" rel="noopener">backtest.py</a>.</p>
     </section>
 
@@ -96,10 +96,10 @@
     </section>
   </main>
 
-  <footer class="site-footer"><div class="wrap">Past polls and results from Wikipedia's Senate race articles; presidential results for state leans from certified state totals.</div></footer>
+  <footer class="site-footer"><div class="wrap">Past polls and results from Wikipedia's Senate and House election articles; presidential results for state leans from certified state totals.</div></footer>
 
   <script src="assets/common.js?v=204cd6ce"></script>
-  <script src="data/accuracy.js?v=9708bf6f"></script>
+  <script src="data/accuracy.js?v=1d86dd52"></script>
   <script>
   (function () {
     const A = window.ACCURACY, B = A.backtest;
@@ -119,6 +119,11 @@
           ["Called right", pct(s.called_right), `${s.races} races decided${s.pending.length ? `, ${s.pending.length} pending` : ""}`],
           ["Competitive races", pct(s.competitive.called_right), `${s.competitive.races} races the forecast gave 5% to 95%`],
           ["Brier score", s.brier.toFixed(3), "0 is perfect; always saying 50% scores 0.250"],
+          ...(s.margin && s.margin.races ? [
+            ["Polling miss", `${s.margin.bias > 0 ? "D" : "R"}+${Math.abs(s.margin.bias).toFixed(1)}`,
+              `${s.margin.bias > 0 ? "Democrats" : "Republicans"} beat the forecast margin by this much on average (${s.margin.races} races with a vote count)`],
+            ["Inside the 80% range", pct(s.margin.in_80pct_range), `should be about 80%; average miss ${s.margin.mean_abs_error.toFixed(1)} pts`],
+          ] : []),
           ...(s.vs_markets ? [["Prediction markets' Brier", s.vs_markets.market_brier.toFixed(3), `the forecast scored ${s.vs_markets.forecast_brier.toFixed(3)} on the same ${s.vs_markets.races} races`]] : []),
           ...(ctl ? [["Control", ctl.dem_controls ? "Democrats" : "Republicans", `forecast gave Democrats ${pct(ctl.forecast_p_dem)}; they won ${ctl.dem_seats} seats (forecast median ${ctl.forecast_median})`]] : []),
         ];

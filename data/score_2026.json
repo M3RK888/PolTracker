@@ -122,6 +122,128 @@
     "forecast_p_dem": 0.7686,
     "forecast_median": 53
    }
+  },
+  "house": {
+   "races": 435,
+   "called_right": 0.9356,
+   "brier": 0.049,
+   "log_loss": 0.1602,
+   "competitive": {
+    "races": 101,
+    "called_right": 0.7327,
+    "brier": 0.2009
+   },
+   "calibration": [
+    {
+     "from": 0.0,
+     "to": 0.05,
+     "races": 136,
+     "forecast": 0.015,
+     "dem_won": 0.007
+    },
+    {
+     "from": 0.05,
+     "to": 0.25,
+     "races": 40,
+     "forecast": 0.137,
+     "dem_won": 0.35
+    },
+    {
+     "from": 0.25,
+     "to": 0.4,
+     "races": 11,
+     "forecast": 0.289,
+     "dem_won": 0.273
+    },
+    {
+     "from": 0.4,
+     "to": 0.6,
+     "races": 22,
+     "forecast": 0.466,
+     "dem_won": 0.727
+    },
+    {
+     "from": 0.6,
+     "to": 0.75,
+     "races": 8,
+     "forecast": 0.66,
+     "dem_won": 1.0
+    },
+    {
+     "from": 0.75,
+     "to": 0.95,
+     "races": 20,
+     "forecast": 0.885,
+     "dem_won": 1.0
+    },
+    {
+     "from": 0.95,
+     "to": 1.0,
+     "races": 198,
+     "forecast": 0.995,
+     "dem_won": 1.0
+    }
+   ],
+   "margin": {
+    "races": 413,
+    "bias": 5.14,
+    "mean_abs_error": 6.4,
+    "in_80pct_range": 0.685
+   },
+   "vs_markets": {
+    "races": 433,
+    "forecast_brier": 0.0491,
+    "market_brier": 0.0321
+   },
+   "surprises": [
+    {
+     "race": "TN-04",
+     "p_dem": 0.0274,
+     "p_winner": 0.0274,
+     "dem_won": true,
+     "median": -13.47,
+     "margin": 0.2
+    },
+    {
+     "race": "CO-04",
+     "p_dem": 0.0729,
+     "p_winner": 0.0729,
+     "dem_won": true,
+     "median": -9.44,
+     "margin": 0.9
+    },
+    {
+     "race": "NC-05",
+     "p_dem": 0.0746,
+     "p_winner": 0.0746,
+     "dem_won": true,
+     "median": -9.53,
+     "margin": 0.1
+    },
+    {
+     "race": "TX-09",
+     "p_dem": 0.0754,
+     "p_winner": 0.0754,
+     "dem_won": true,
+     "median": -9.33,
+     "margin": 15.2
+    },
+    {
+     "race": "NC-06",
+     "p_dem": 0.0775,
+     "p_winner": 0.0775,
+     "dem_won": true,
+     "median": -9.43,
+     "margin": 2.4
+    }
+   ],
+   "pending": [],
+   "control": {
+    "dem_seats": 260,
+    "dem_controls": true,
+    "forecast_p_dem": 0.9495,
+    "forecast_median": 239
+   }
   }
  }
 }

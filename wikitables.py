@@ -132,6 +132,7 @@ def tables(lines: list[str]) -> list[dict]:
     # Footnotes often span several lines, and their continuation lines can
     # start with "|" (e.g. "|access-date=..."), which would read as new cells.
     text = re.sub(r"<ref[^>/]*>.*?</ref>", lambda m: m.group(0).replace("\n", " "), "\n".join(lines), flags=re.S)
+    text = _open_head_templates(text)
     lines = text.split("\n")
     found, i = [], 0
     while i < len(lines):
@@ -154,6 +155,36 @@ def tables(lines: list[str]) -> list[dict]:
         found.append(_parse_table(body, start))
         i = j + 1
     return found
+
+
+# Templates that write a table's opening "{|" and header row for the article; the
+# rows and closing "|}" follow as ordinary wikitext. Wikipedia's House election
+# articles switched to one in mid-November 2026.
+HEAD_TEMPLATES = re.compile(r"^\s*\{\{\s*(USCongressElectionTableHead)\b", re.I | re.M)
+
+
+def _open_head_templates(text: str) -> str:
+    """Replace each table-head template call with a plain "{|" line, so tables()
+    finds the table. The call can hold nested templates and span lines, so its end
+    is found by counting braces. Its header cells become one placeholder header row:
+    without it, the first data row (which starts with "!" too) would be read as the header."""
+    out, pos = [], 0
+    for m in HEAD_TEMPLATES.finditer(text):
+        if m.start() < pos:
+            continue
+        depth, k = 0, m.start()
+        while k < len(text):
+            if text.startswith("{{", k):
+                depth, k = depth + 1, k + 2
+            elif text.startswith("}}", k):
+                depth, k = depth - 1, k + 2
+                if depth == 0:
+                    break
+            else:
+                k += 1
+        out += [text[pos:m.start()], "{|\n|-\n!" + m.group(1)]
+        pos = k
+    return "".join(out) + text[pos:]
 
 
 def _parse_table(body: list[str], start: int) -> dict:

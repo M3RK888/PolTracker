@@ -79,7 +79,9 @@ def candidate_results(cell: str) -> list[tuple[str, str, float | None, bool]]:
         if not (line.strip().startswith("*") or (not bulleted and "party stripe" in line.lower())):
             continue
         won = bool(re.search(r"\{\{\s*(Aye|Yes|Tick|Check mark)", line, re.I))
-        m = re.search(r"^(.*)\(([^()]*)\)\s*(?:([\d.]+)\s*%)?\s*$", w.plain(line.lstrip("* ")))
+        # An unopposed winner's line can end "Uncontested" or "Unopposed" instead of a share
+        m = re.search(r"^(.*)\(([^()]*)\)\s*(?:([\d.]+)\s*%|Uncontested|Unopposed)?\s*$",
+                      w.plain(line.lstrip("* ")), re.I)
         if not m:
             continue
         party = m.group(2)

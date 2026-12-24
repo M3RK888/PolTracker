@@ -57,6 +57,21 @@ def test_house_results_2024():
     assert out == {"dem_won": False, "margin": -2.4, "two_way": True}
 
 
+def test_house_results_2026_table_head_template():
+    """In mid-November 2026 the House article swapped each state's "{|" table opening
+    for {{USCongressElectionTableHead}}; the table reader must still find every row,
+    including the first district after the template."""
+    rows = {}
+    for t in w.tables(lines("house_results_2026_tablehead.wiki")):
+        for row in t["rows"]:
+            for key in ("AL|1|", "FL|10|"):
+                if "{{ushr|" + key in row[0]:
+                    rows[key] = fm.candidate_results(fm.result_cell(row))
+    assert rows["AL|1|"] == [("Jerry Carl", "R", 58.9, True), ("Clyde Jones Jr.", "D", 41.0, False)]
+    # Unopposed, written "Uncontested" instead of a vote share
+    assert rows["FL|10|"] == [("Maxwell Frost", "D", None, True)]
+
+
 # --- Poll tables ------------------------------------------------------------------
 def test_senate_poll_table():
     polls = [p for t in w.tables(lines("senate_polls_texas_2026.wiki")) for p in w.poll_rows(t)]

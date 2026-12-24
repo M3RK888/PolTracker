@@ -1,0 +1,32 @@
+
+==Alabama==
+{{main|2026 United States House of Representatives elections in Alabama}}
+{{See also|List of United States representatives from Alabama|2026 United States Senate election in Alabama}}
+{{USCongressElectionTableHead|PVI=yes|PVI ref=<ref name="new pvi">{{cite web |title=2026 Cook PVI℠: District Map and List |url=https://www.cookpolitical.com/cook-pvi/2026-partisan-voting-index/district-map-and-list |date=July 29, 2026 |access-date=July 29, 2026 |website=The Cook Political Report |language=en}}</ref>|Candidates Ref=<ref name="HouseResults">{{cite web |title=2026 U.S. House Election Results |url=https://apnews.com/projects/elections-2026/us-house-results |website=AP News |language=en |date=November 17, 2026}}</ref>}}
+
+|-
+!{{ushr|AL|1|X}}
+|{{shading PVI|R|17}}
+|{{sortname|Barry|Moore|dab=American politician}}
+|style="background-color:#FFB6B6" |Republican
+|[[2020 United States House of Representatives elections in Alabama|2020]]
+|{{Party shading/Republican/Hold}} |Incumbent retired to [[2026 United States Senate election in Alabama|run for U.S. Senate]].<ref name="Moore"/><br/>Republican hold.
+|style="white-space: nowrap" |{{plainlist}}
+*{{Party stripe|Republican Party (US)}}{{Aye}} '''[[Jerry Carl]]''' (Republican) 58.9%
+*{{Party stripe|Democratic Party (US)}}Clyde Jones Jr. (Democratic) 41.0%
+{{endplainlist}}
+|}
+
+==Florida==
+{{USCongressElectionTableHead|PVI=yes|PVI ref=<ref name="new pvi"/>|Candidates Ref=<ref name="HouseResults"/>}}
+|-
+!{{ushr|FL|10|X}}
+|{{shading PVI|D|13}}
+|{{sortname|Maxwell|Frost}}
+|style="color:black;background-color:#B0CEFF" |Democratic
+|[[2022 United States House of Representatives elections in Florida|2022]]
+|Incumbent re-elected.
+|style="white-space: nowrap" |{{plainlist}}
+*{{Party stripe|Democratic Party (US)}}{{aye}} '''[[Maxwell Frost]]''' (Democratic) ''Uncontested''
+{{endplainlist}}
+|}
