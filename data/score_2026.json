@@ -188,7 +188,7 @@
     "races": 413,
     "bias": 5.14,
     "mean_abs_error": 6.4,
-    "in_80pct_range": 0.685
+    "in_80pct_range": 0.688
    },
    "vs_markets": {
     "races": 433,
